@@ -65,12 +65,17 @@ alias dot='cd ~/dev/github/dotfiles; code ~/dev/github/dotfiles --profile Defaul
 alias c0de='code --disable-extensions'
 
 
-#vim
-command -v mvim >/dev/null 2>&1 && alias vim='mvim -v'
-if command -v pyenv >/dev/null 2>&1; then
-  python() { command pyenv exec python "$@"; }
-  pip() { command pyenv exec pip "$@"; }
-fi
+# Activate a uv/Python virtualenv in the current directory (.venv or venv/)
+uvact() {
+  if [[ -f .venv/bin/activate ]]; then
+    source .venv/bin/activate
+  elif [[ -f venv/bin/activate ]]; then
+    source venv/bin/activate
+  else
+    echo "uvact: no .venv/ or venv/ found" >&2
+    return 1
+  fi
+}
 
 # GIT STUFF
 alias gclean="git clean -xfd"
@@ -91,9 +96,95 @@ alias rmain="git pull origin main --rebase"
 alias pmain="git pull origin main"
 alias gdir="~/bin/gdir.sh"
 
-# Get OS X Software Updates, and update installed Ruby gems, Homebrew, npm, and their installed packages
-alias update-full='sudo softwareupdate -i -a; brew update; brew upgrade; brew upgrade --cask --greedy; brew cleanup; npm install npm -g; npm update -g; gem update --system; gem update; gem cleanup'
-alias update='brew update; brew upgrade; brew cleanup; npm install npm --location=global; npm update --location=global; gem update --system; gem update; gem cleanup'
+# Run one update step, recording its name on failure so a later success can't hide it
+_update_step() {
+  local name=$1; shift
+  print -P "%F{blue}==> ${name}%f"
+  "$@" || _update_failed+=("$name")
+}
+
+# Installed casks that ship command-line binaries and no app (claude-code, codex, gcloud-cli, ...)
+_update_cli_casks() {
+  brew info --cask --installed --json=v2 |
+    jq -r '.casks[] | select([.artifacts[] | keys[]] | index("app") == null and index("binary") != null) | .token'
+}
+
+# Every update step in one list. update-std skips the full-only ones (macOS, app casks,
+# Mac App Store), so it stays a subset of update-full by construction.
+_update() {
+  # null_glob instead of (N/) qualifiers: bash also sources this file and must be able to parse it
+  setopt local_options null_glob
+  local full=0
+  [[ $1 == full ]] && full=1
+  local -a _update_failed=()
+
+  (( full )) && _update_step "macOS" sudo softwareupdate -i -a
+
+  # Homebrew: update-std upgrades only the command-line casks, update-full every cask
+  _update_step "brew update" brew update
+  _update_step "brew formulas" brew upgrade --formula
+  if (( full )); then
+    _update_step "brew casks" brew upgrade --cask --greedy
+    command -v mas >/dev/null || brew install mas
+    _update_step "Mac App Store" mas upgrade
+  else
+    # One cask per call: a cask brew refuses to load (an untrusted tap) would otherwise abort the rest
+    local cask
+    for cask in ${(f)"$(_update_cli_casks)"}; do
+      _update_step "brew cask $cask" brew upgrade --cask --greedy "$cask"
+    done
+  fi
+
+  # npm (install-script allowlist lives in .npmrc), gem, and uv
+  _update_step "npm" npm install npm -g
+  _update_step "npm globals" npm update -g
+  _update_step "gem system" gem update --system
+  _update_step "gems" gem update
+  _update_step "gem cleanup" gem cleanup
+  _update_step "uv tools" uv tool upgrade --all
+  _update_step "uv python" uv python upgrade
+
+  # Oh My Zsh via its upgrade script (`omz update` restarts the shell, ending this run),
+  # then the plugins and themes cloned into $ZSH_CUSTOM
+  [[ -f "$ZSH/tools/upgrade.sh" ]] && _update_step "Oh My Zsh" env ZSH="$ZSH" zsh -f "$ZSH/tools/upgrade.sh" -v minimal
+  local repo
+  for repo in "$ZSH_CUSTOM"/{plugins,themes}/*/.git; do
+    repo=${repo%/.git}
+    _update_step "${repo#$ZSH_CUSTOM/}" git -C "$repo" pull --ff-only --quiet
+  done
+
+  # Global npm packages of each nvm node; the PATH prefix makes npm use that node
+  local node_bin
+  for node_bin in "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin; do
+    _update_step "npm for nvm node ${node_bin:h:t}" env PATH="$node_bin:$PATH" "$node_bin/npm" install npm -g
+    _update_step "npm globals for nvm node ${node_bin:h:t}" env PATH="$node_bin:$PATH" "$node_bin/npm" update -g
+  done
+
+  # Tools that update themselves
+  command -v aws >/dev/null && _update_step "AWS CLI" aws update  # official install script only, AWS CLI 2.36.0+
+  command -v opencode >/dev/null && _update_step "OpenCode" opencode upgrade
+  command -v composio >/dev/null && _update_step "Composio" composio upgrade
+  command -v codegraph >/dev/null && _update_step "CodeGraph" codegraph upgrade
+  command -v codebase-memory-mcp >/dev/null && _update_step "codebase-memory-mcp" codebase-memory-mcp update -y
+  command -v hermes >/dev/null && _update_step "Hermes" hermes update  # interactive: keeps config-migration prompts
+  [[ -s "${SDKMAN_DIR:-$HOME/.sdkman}/bin/sdkman-init.sh" ]] && _update_step "SDKMAN" sdk selfupdate  # no `sdk upgrade`: it would move the default JDK
+  # Headless (-es) so a plugin error can't stop the run at a hit-enter prompt; YouCompleteMe may need a rebuild afterwards
+  [[ -f ~/.vim/autoload/plug.vim ]] && _update_step "vim plugins" vim -es -u ~/.vimrc -i NONE +PlugUpdate +qa
+
+  _update_step "brew cleanup" brew cleanup
+
+  if (( $#_update_failed )); then
+    print -P "%F{red}Update steps that failed: ${(j:, :)_update_failed}%f"
+    return 1
+  fi
+  print -P "%F{green}All update steps succeeded%f"
+}
+
+# Packages and command-line tools, command-line casks included: no macOS, app cask or App Store updates
+update-std() { _update std; }
+
+# Everything update-std does, plus macOS, every Homebrew cask and the Mac App Store
+update-full() { _update full; }
 
 # Clean up LaunchServices to remove duplicates in the "Open With" menu
 alias lscleanup="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -domain local -domain system -domain user && killall Finder"
@@ -133,7 +224,7 @@ alias cassandra-stop='brew services stop cassandra'
 alias cassandra-status='brew services info cassandra'
 
 # Status of local services with startup aliases
-alias services-status='for service in pg redis phoenix jupyter ollama kafka cassandra; do printf "\n=== %s ===\n" "$service"; eval "${service}-status"; done'
+alias services-status='for service in pg redis jupyter ollama kafka cassandra; do printf "\n=== %s ===\n" "$service"; eval "${service}-status"; done'
 
 # Disable Spotlight
 alias spotoff="sudo mdutil -a -i off"

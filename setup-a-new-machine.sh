@@ -1,10 +1,12 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 #
 # Bootstrap a new macOS machine
 # Run each step interactively with confirmation
 #
+
+trap 'echo "Error at line $LINENO (exit code $?)"' ERR
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DOTFILES_DIR"

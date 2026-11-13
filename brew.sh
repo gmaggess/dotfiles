@@ -8,14 +8,12 @@ brew update
 # Upgrade any already-installed formulae
 brew upgrade
 
-
 # GNU core utilities (those that come with macOS are outdated)
 brew install coreutils
 brew install moreutils
 # GNU `find`, `locate`, `updatedb`, and `xargs`, `g`-prefixed
 brew install findutils
 
-brew install peco
 brew install thefuck
 
 # generic colouriser  http://kassiopeia.juls.savba.sk/~garabik/software/grc/
@@ -41,11 +39,11 @@ fi
 
 # Install other useful binaries
 brew install fzf
+brew install starship
 brew install git
 brew install kubernetes-cli
 brew install nvm
 brew install pv
-brew install pyenv
 brew install rbenv
 brew install rename
 brew install terminal-notifier
@@ -68,9 +66,6 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 [ -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ] || \
     git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
 
-[ -d "$ZSH_CUSTOM/plugins/zsh-peco-history" ] || \
-    git clone https://github.com/jimeh/zsh-peco-history.git "$ZSH_CUSTOM/plugins/zsh-peco-history"
-
 [ -d "$ZSH_CUSTOM/plugins/zsh-nvm" ] || \
     git clone https://github.com/lukechilds/zsh-nvm "$ZSH_CUSTOM/plugins/zsh-nvm"
 
@@ -79,9 +74,6 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
 [ -d "$ZSH_CUSTOM/plugins/fzf-tab" ] || \
     git clone https://github.com/Aloxaf/fzf-tab "$ZSH_CUSTOM/plugins/fzf-tab"
-
-[ -d "$ZSH_CUSTOM/themes/powerlevel10k" ] || \
-    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$ZSH_CUSTOM/themes/powerlevel10k"
 
 # npm packages
 brew install diff-so-fancy

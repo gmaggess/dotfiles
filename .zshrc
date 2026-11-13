@@ -4,15 +4,9 @@ export ZSH_CUSTOM=$HOME/.oh-my-zsh/custom
 export EDITOR="code --wait"
 # Theme configuration
 ZSH_DISABLE_COMPFIX=true
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME=""
 fpath=(/opt/homebrew/share/zsh-completions $fpath)
-# Optimize compinit - only regenerate .zcompdump once a day
-autoload -Uz compinit
-if [[ -n ${HOME}/.zcompdump(#qN.mh+24) ]]; then
-  compinit -u
-else
-  compinit -u -C
-fi
+# No compinit here: oh-my-zsh runs it (with its own cached dump) when it loads below
 
 # Debug helper: allow tracing callers of the system java stub when needed.
 if [[ -n "${DOTFILES_TRACE_JAVA:-}" ]]; then
@@ -60,17 +54,8 @@ if [ -s "/opt/homebrew/opt/nvm/nvm.sh" ]; then
   }
 fi
 
-# Lazy load RVM
-if [[ -s "$HOME/.rvm/scripts/rvm" ]]; then
-  rvm() {
-    unset -f rvm
-    source "$HOME/.rvm/scripts/rvm"
-    rvm "$@"
-  }
-fi
-
 typeset -gi DOTFILES_ENABLE_INTERACTIVE_INIT=1
-if [[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" ]]; then
+if [[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" || $- != *i* || ! -t 0 ]]; then
   DOTFILES_ENABLE_INTERACTIVE_INIT=0
 fi
 
@@ -93,16 +78,10 @@ if [[ -f $ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; the
   source $ZSH_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 fi
 
-if [[ -f $ZSH_CUSTOM/plugins/zsh-peco-history/zsh-peco-history.zsh ]]; then
-  source $ZSH_CUSTOM/plugins/zsh-peco-history/zsh-peco-history.zsh
-fi
-
 # Defer syntax highlighting to the very end (must be last)
 if [[ -f $ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source $ZSH_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
-
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Command execution time tracking (shows elapsed time for commands >= 3 seconds)
 zmodload zsh/datetime
@@ -189,9 +168,6 @@ fi
 [[ -n "$DOTFILES_OPENSSL_BIN" ]] && dotfiles_path_entries+=("$DOTFILES_OPENSSL_BIN")
 dotfiles_path_entries+=(
   "$HOME/.rbenv/bin"
-  "$HOME/.rvm/bin"
-  "$HOME/.rd/bin"
-  "$HOME/.pyenv/bin"
 )
 
 typeset -a dotfiles_path_existing=()
@@ -226,22 +202,10 @@ if [[ "${TERM_PROGRAM:-}" == "iTerm.app" ]] && [[ -e "${HOME}/.iterm2_shell_inte
 fi
 fi
 
-# Add Homebrew Ruby and pyenv to path array (respects typeset -gU deduplication)
+# Add Homebrew Ruby to path array (respects typeset -gU deduplication)
 [[ -d "/opt/homebrew/opt/ruby/bin" ]] && path=("/opt/homebrew/opt/ruby/bin" $path)
 
-# Lazy load pyenv
-export PYENV_ROOT="$HOME/.pyenv"
-if [ -d "$PYENV_ROOT" ] && [ -w "$PYENV_ROOT" ] && command -v pyenv >/dev/null 2>&1; then
-  [[ -d "$PYENV_ROOT/bin" ]] && path=("$PYENV_ROOT/bin" $path)
-  pyenv() {
-    unset -f pyenv
-    eval "$(command pyenv init --path)"
-    eval "$(command pyenv init -)"
-    pyenv "$@"
-  }
-fi
-
-# Lazy load rbenv - consistent with nvm/pyenv/sdkman patterns
+# Lazy load rbenv - consistent with nvm/sdkman patterns
 if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null 2>&1; then
   rbenv() {
     unset -f rbenv ruby gem bundle
@@ -254,8 +218,6 @@ if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null 2>&1; then
 fi
 
 # openapi completions are in ~/.oh-my-zsh/custom/completions/_openapi
-
-[[ -f "$HOME/.local/bin/env" ]] && . "$HOME/.local/bin/env"
 
 # THIS MUST BE NEAR THE END FOR SDKMAN TO WORK
 if [[ -z "${SKIP_SDKMAN:-}" ]]; then
@@ -284,23 +246,13 @@ if command -v bat >/dev/null 2>&1; then
   alias bcat='bat --pager=never'
 fi
 
-# Load powerlevel10k config (must be at end of file)
-if (( DOTFILES_ENABLE_INTERACTIVE_INIT )) && [[ -f ~/.p10k.zsh ]]; then
-  source ~/.p10k.zsh
+# Starship prompt (must be at end of file)
+if (( DOTFILES_ENABLE_INTERACTIVE_INIT )) && command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
 fi
 
-# pnpm
-export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
-export PATH="$HOME/.local/bin:$PATH"
-
 # Local dev services - manual start/stop (none auto-start at login)
-# PostgreSQL 18 (Homebrew, keg-only)
-export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
+# PostgreSQL 18 (Homebrew, keg-only; its bin is added to PATH at the end of this file)
 export PGDATA="/opt/homebrew/var/postgresql@18"
 alias pg-start='pg_ctl -D "$PGDATA" -l /opt/homebrew/var/log/postgresql@18.log start'
 alias pg-stop='pg_ctl -D "$PGDATA" stop'
@@ -311,15 +263,11 @@ alias redis-start='redis-server /opt/homebrew/etc/redis.conf --daemonize yes --l
 alias redis-stop='redis-cli shutdown && echo "redis stopped"'
 alias redis-status='redis-cli ping >/dev/null 2>&1 && echo "redis running (port 6379)" || echo "redis not running"'
 
-# Arize Phoenix (UI at http://localhost:6006)
-PHOENIX_PIDFILE="$HOME/.phoenix/phoenix.pid"
-alias phoenix-start='mkdir -p ~/.phoenix; nohup phoenix serve >~/.phoenix/phoenix.log 2>&1 & echo $! >"$PHOENIX_PIDFILE"; echo "phoenix started (http://localhost:6006)"'
-alias phoenix-stop='[ -f "$PHOENIX_PIDFILE" ] && kill $(cat "$PHOENIX_PIDFILE") && rm -f "$PHOENIX_PIDFILE" && echo "phoenix stopped" || echo "phoenix not running"'
-alias phoenix-status='[ -f "$PHOENIX_PIDFILE" ] && kill -0 $(cat "$PHOENIX_PIDFILE") 2>/dev/null && echo "phoenix running (pid $(cat "$PHOENIX_PIDFILE"))" || echo "phoenix not running"'
+# Front of PATH, highest priority first: Homebrew, Rancher Desktop, user-local tools (uv, ...),
+# OpenCode, PostgreSQL 18. typeset -U drops the later duplicates.
+path=(/opt/homebrew/bin "$HOME/.rd/bin" "$HOME/.local/bin" "$HOME/.opencode/bin" /opt/homebrew/opt/postgresql@18/bin $path)
 
-
-# opencode
-export PATH="$HOME/.opencode/bin":$PATH
+[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Optional settings from a separate private repository or this machine.
 [[ ! -f "$HOME/.zshrc.local" ]] || source "$HOME/.zshrc.local"

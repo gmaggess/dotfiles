@@ -56,3 +56,8 @@ bin/.env
 
 .config/thefuck/*
 !.config/thefuck/settings.py
+
+# Local agent tooling state
+.omc/
+.worktrees/
+.codebase-memory/

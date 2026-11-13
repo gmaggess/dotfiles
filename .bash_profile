@@ -25,7 +25,6 @@ fi
 path_candidates+=(
     "$HOME/.rbenv/bin"
     "$HOME/.rvm/bin"
-    "$HOME/.pyenv/bin"
     "$HOME/.rd/bin"
 )
 to_add=()
@@ -138,15 +137,6 @@ if [ -s "/opt/homebrew/opt/nvm/nvm.sh" ]; then
   node() { _nvm_load; node "$@"; }
   npm()  { _nvm_load; npm  "$@"; }
   npx()  { _nvm_load; npx  "$@"; }
-fi
-
-# Python environment (pyenv) - mirror zsh guarded init
-export PYENV_ROOT="$HOME/.pyenv"
-if [ -d "$PYENV_ROOT" ] && [ -w "$PYENV_ROOT" ] && command -v pyenv >/dev/null 2>&1; then
-  eval "$(pyenv init --path)"
-  if [[ $- == *i* ]]; then
-    eval "$(pyenv init -)"
-  fi
 fi
 
 # Ruby environment (rbenv) - mirror zsh guarded init
