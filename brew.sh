@@ -79,6 +79,7 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 brew install diff-so-fancy
 
 brew tap dart-lang/dart
+brew trust --formula dart-lang/dart/dart
 brew install dart
 
 # Remove outdated versions from the cellar
