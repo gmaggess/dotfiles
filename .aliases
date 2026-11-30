@@ -103,10 +103,23 @@ _update_step() {
   "$@" || _update_failed+=("$name")
 }
 
+# Answer yes to every prompt a command asks (gem's per-gem "Overwrite the executable? [yN]")
+_update_yes() { yes | "$@"; }
+
 # Installed casks that ship command-line binaries and no app (claude-code, codex, gcloud-cli, ...)
 _update_cli_casks() {
   brew info --cask --installed --json=v2 |
     jq -r '.casks[] | select([.artifacts[] | keys[]] | index("app") == null and index("binary") != null) | .token'
+}
+
+# Installed casks whose app was deleted or replaced outside Homebrew; `brew upgrade` fails on them
+# ("App source ... is not there"). Prints "token<TAB>missing app path".
+_update_stale_casks() {
+  brew info --cask --installed --json=v2 |
+    jq -r '.casks[] | .token as $t | .artifacts[] | select(has("app")) | .target // empty | "\($t)\t\(.)"' |
+    while IFS=$'\t' read -r token target; do
+      [[ -e $target ]] || print -r -- "$token"$'\t'"$target"
+    done
 }
 
 # Every update step in one list. update-std skips the full-only ones (macOS, app casks,
@@ -123,26 +136,43 @@ _update() {
   # Homebrew: update-std upgrades only the command-line casks, update-full every cask
   _update_step "brew update" brew update
   _update_step "brew formulas" brew upgrade --formula
+  # A cask whose app was removed or replaced by hand can't be upgraded; skip it and say how to fix it
+  local -A stale=()
+  local token target
+  while IFS=$'\t' read -r token target; do
+    [[ -n $token ]] || continue
+    stale[$token]=1
+    print -P "%F{yellow}Skipping cask $token: $target is missing (deleted or installed outside Homebrew).%f"
+    print "  Reinstall: brew reinstall --cask $token   Forget it: brew uninstall --cask --force $token"
+    print "  Installed a newer app by hand: rm -r $(brew --caskroom)/$token && brew install --cask --adopt $token"
+    _update_failed+=("brew cask $token (stale)")
+  done < <(_update_stale_casks)
+
+  # One cask per call: a cask brew refuses to load (an untrusted tap) or can't uninstall
+  # (its app renamed outside Homebrew) would otherwise abort the rest, and the step names the cask
+  local cask
   if (( full )); then
-    _update_step "brew casks" brew upgrade --cask --greedy
+    for cask in ${(f)"$(brew outdated --cask --greedy-auto-updates --quiet)"}; do
+      (( ${+stale[$cask]} )) || _update_step "brew cask $cask" brew upgrade --cask --greedy "$cask"
+    done
     command -v mas >/dev/null || brew install mas
     _update_step "Mac App Store" mas upgrade
   else
-    # One cask per call: a cask brew refuses to load (an untrusted tap) would otherwise abort the rest
-    local cask
     for cask in ${(f)"$(_update_cli_casks)"}; do
-      _update_step "brew cask $cask" brew upgrade --cask --greedy "$cask"
+      (( ${+stale[$cask]} )) || _update_step "brew cask $cask" brew upgrade --cask --greedy "$cask"
     done
   fi
 
   # npm (install-script allowlist lives in .npmrc), gem, and uv
   _update_step "npm" npm install npm -g
   _update_step "npm globals" npm update -g
-  _update_step "gem system" gem update --system
-  _update_step "gems" gem update
+  _update_step "gem system" _update_yes gem update --system
+  _update_step "gems" _update_yes gem update
   _update_step "gem cleanup" gem cleanup
   _update_step "uv tools" uv tool upgrade --all
   _update_step "uv python" uv python upgrade
+  # Rust toolchains (rustup comes from brew, but brew doesn't update the toolchains it manages)
+  command -v rustup >/dev/null && _update_step "rustup toolchains" rustup update
 
   # Oh My Zsh via its upgrade script (`omz update` restarts the shell, ending this run),
   # then the plugins and themes cloned into $ZSH_CUSTOM
@@ -153,7 +183,7 @@ _update() {
     _update_step "${repo#$ZSH_CUSTOM/}" git -C "$repo" pull --ff-only --quiet
   done
 
-  # Global npm packages of each nvm node; the PATH prefix makes npm use that node
+  # Global npm packages of each nvm node (omc, and defuddle for the Hermes gateway); the PATH prefix makes npm use that node
   local node_bin
   for node_bin in "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin; do
     _update_step "npm for nvm node ${node_bin:h:t}" env PATH="$node_bin:$PATH" "$node_bin/npm" install npm -g
@@ -166,10 +196,44 @@ _update() {
   command -v composio >/dev/null && _update_step "Composio" composio upgrade
   command -v codegraph >/dev/null && _update_step "CodeGraph" codegraph upgrade
   command -v codebase-memory-mcp >/dev/null && _update_step "codebase-memory-mcp" codebase-memory-mcp update -y
-  command -v hermes >/dev/null && _update_step "Hermes" hermes update  # interactive: keeps config-migration prompts
-  [[ -s "${SDKMAN_DIR:-$HOME/.sdkman}/bin/sdkman-init.sh" ]] && _update_step "SDKMAN" sdk selfupdate  # no `sdk upgrade`: it would move the default JDK
+  # --yes: no config-migration/stash prompts; UPDATE_SKIP_HERMES set by the Hermes cron job, which can't restart its own gateway mid-run
+  command -v hermes >/dev/null && [[ -z $UPDATE_SKIP_HERMES ]] && _update_step "Hermes" hermes update --yes
+  # Claude Code (native install), its marketplaces, then each user-scope plugin. No -y: a plugin whose
+  # marketplace changed its install command asks you to confirm it (synced plugins update from claude.ai)
+  if command -v claude >/dev/null; then
+    _update_step "Claude Code" command claude update
+    _update_step "Claude marketplaces" command claude plugin marketplace update
+    local plugin
+    # Skip @skills-dir plugins: they load from ~/.claude/skills/ with no marketplace, so `plugin update` always fails on them
+    for plugin in ${(f)"$(command claude plugin list --json | jq -r '.[] | select(.scope == "user" and (.id | endswith("@skills-dir") | not)) | .id')"}; do
+      _update_step "Claude plugin $plugin" command claude plugin update -s user "$plugin"
+    done
+  fi
+  # `sdk` is a shell function from sdkman-init.sh, undefined unless .zshrc loaded it; source it in a subshell so the step works
+  # from any shell. No `sdk upgrade`: it would move the default JDK
+  local sdkman_init="${SDKMAN_DIR:-$HOME/.sdkman}/bin/sdkman-init.sh"
+  [[ -s $sdkman_init ]] && _update_step "SDKMAN" bash -c 'source "$1" && sdk selfupdate' _ "$sdkman_init"
+  # Editor extensions. VS Code has a CLI updater; Zed updates its own while it runs (the Zed app itself comes
+  # from the brew casks). Package Control only runs inside Sublime, so the step hands the command to the running
+  # app and returns at once: it can't report a failure, which shows in Sublime's console (View > Show Console)
+  command -v code >/dev/null && _update_step "VS Code extensions" code --update-extensions
+  if command -v subl >/dev/null; then
+    if pgrep -qf 'Sublime Text.app/Contents/MacOS/sublime_text'; then
+      _update_step "Sublime packages" subl -b --command 'upgrade_all_packages {"unattended": true}'
+    else
+      print "Sublime Text isn't running: Package Control upgrades its packages the next time it starts"
+    fi
+  fi
   # Headless (-es) so a plugin error can't stop the run at a hit-enter prompt; YouCompleteMe may need a rebuild afterwards
   [[ -f ~/.vim/autoload/plug.vim ]] && _update_step "vim plugins" vim -es -u ~/.vimrc -i NONE +PlugUpdate +qa
+  # force=true skips the review buffer; parsers rebuilt after so they match the new nvim-treesitter
+  if [[ -f ~/.config/nvim/init.lua ]]; then
+    _update_step "neovim plugins" nvim --headless "+lua vim.pack.update(nil, { force = true })" +qa
+    _update_step "neovim parsers" nvim --headless "+lua require('nvim-treesitter').update():wait(300000)" +qa
+    # ponytail: Mason has no upgrade-all, so reinstall every installed server at latest (~10 downloads per run)
+    # ponytail: install is async, so wait for all callbacks or +qa kills it mid-install (5 min cap)
+    _update_step "neovim LSP servers" nvim --headless "+lua local r=require('mason-registry'); local n=0; for _,p in ipairs(r.get_installed_packages()) do n=n+1; p:install({}, function(ok,err) if not ok then print('FAIL '..p.name..': '..tostring(err)) end n=n-1 end) end; vim.wait(300000, function() return n==0 end, 200)" +qa
+  fi
 
   _update_step "brew cleanup" brew cleanup
 
