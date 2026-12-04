@@ -41,7 +41,7 @@ It then asks before every step. Suggested answers for a new machine:
 | 6 | SDKMAN | Only if you need Java | |
 | 7 | Git identity | Yes | Writes your name and email to `~/.gitconfig.local` (never committed). Skips if the file exists. |
 | 8 | Symlinks (`symlink-setup.sh`) | Yes | Links the dotfiles from `install-manifest.tsv` into `~`. Existing files are reported, not overwritten. |
-| - | Mac App Store apps (`mas.sh`) | Yes, after signing in to the App Store app | Installs Xcode, Office, Things, Telegram and the other App Store apps with `mas`. Already-installed apps are skipped. |
+| - | Mac App Store apps (`mas.sh`) | Yes, after signing in to the App Store app | Installs Xcode, Things, Telegram and the other App Store apps with `mas`. Already-installed apps are skipped. |
 | - | Herdr plugins (`herdr-setup.sh`) | Yes | Installs the plugins in `.config/herdr/plugins.txt` and links the local skillshare panel. |
 
 At the end the script prints a list of apps that have no installer (web apps, vendor downloads) to install by hand.
