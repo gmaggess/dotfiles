@@ -29,7 +29,6 @@ install_mas 361285480  "Keynote"
 install_mas 361304891  "Numbers"
 install_mas 361309726  "Pages"
 
-# Microsoft Office
 
 # Productivity and utilities
 install_mas 1569813296 "1Password for Safari"
