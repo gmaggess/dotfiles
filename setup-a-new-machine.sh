@@ -92,6 +92,12 @@ if confirm; then
     ./symlink-setup.sh
 fi
 
+# Mac App Store apps (needs you signed in to the App Store app)
+printf "\n  Install Mac App Store apps (mas.sh)? "
+if confirm; then
+    ./mas.sh
+fi
+
 # Herdr plugins (after symlinks, so herdr's config is in place)
 printf "\n  Install herdr plugins? "
 if confirm; then
@@ -99,3 +105,17 @@ if confirm; then
 fi
 
 printf "\n\e[0;32m  [✔] Setup complete!\e[0m\n"
+
+# Apps with no Homebrew or App Store installer: install these by hand.
+cat <<'EOF'
+
+  Manual installs still to do:
+    - Excalidraw (excalidraw.com: install as a web app from Chrome)
+    - Google Docs, Sheets, Slides (open each in Chrome, then Install as app)
+    - Muse (muse.ai; its Homebrew cask is disabled)
+    - HP Easy Start Pro (support.hp.com, only if you use an HP printer)
+    - SkillHub Desktop (vendor download)
+    - Open in Google (personal Automator app: copy ~/Applications/Open in Google.app
+      and ~/.local/bin/open-in-google from the old Mac)
+    - Claude Code URL Handler (created by Claude Code; nothing to do)
+EOF
