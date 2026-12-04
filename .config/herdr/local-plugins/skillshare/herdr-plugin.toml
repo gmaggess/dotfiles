@@ -1,0 +1,18 @@
+# Local herdr CLI plugin: opens skillshare in a herdr pane (no desktop app needed).
+id = "gmaggess.skillshare"
+name = "Skillshare"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Open skillshare (status, skills, updates) in a herdr pane"
+platforms = ["macos", "linux"]
+
+[[actions]]
+id = "open"
+title = "Skillshare: Open"
+command = ["sh", "-c", "exec \"$HERDR_BIN_PATH\" plugin pane open --plugin gmaggess.skillshare --entrypoint panel --placement overlay"]
+
+[[panes]]
+id = "panel"
+title = "Skillshare"
+placement = "overlay"
+command = ["sh", "./panel.sh"]

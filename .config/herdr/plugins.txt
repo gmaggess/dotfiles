@@ -1,0 +1,8 @@
+cloudmanic/herdr-plus
+sunholo-data/herdr-agent-quota
+nelsonPires5/herdr-board
+smarzban/herdr-file-viewer
+arvindparmar-me/herdr-markdown-viewer
+ntindle/herdr-resurrect
+persiyanov/herdr-reviewr
+speardragon/herdr-plugin-manager

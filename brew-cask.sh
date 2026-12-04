@@ -24,6 +24,9 @@ install_cask font-montserrat
 install_cask brave-browser
 install_cask intellij-idea-ce
 install_cask iterm2
+install_cask font-symbols-only-nerd-font
+install_cask font-jetbrains-mono
+install_cask ghostty
 install_cask keka
 install_cask postman
 install_cask slack

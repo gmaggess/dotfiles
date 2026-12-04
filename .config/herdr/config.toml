@@ -1,0 +1,66 @@
+onboarding = false
+
+# Monokai, matching VS Code (workbench.colorTheme = Monokai)
+[theme]
+name = "catppuccin"
+
+auto_switch = false
+[theme.custom]
+sidebar_bg = "#1e1f1c"
+panel_bg = "#272822"
+active_row_bg = "#3e3d32"
+selection_bg = "#49483e"
+text = "#f8f8f2"
+accent = "#a6e22e"
+red = "#f92672"
+green = "#a6e22e"
+
+# VS Code-style layout: sidebar left, splits with borders
+[ui]
+sidebar_width = 30
+
+[ui.toast]
+delivery = "herdr"
+
+[ui.sidebar]
+
+[ui.sidebar.agents]
+row_gap = 1 # herdr-agent-quota
+rows = [["state_icon", { token = "agent", fg = "#eceef2", bold = true, dim = false }, { token = "tab", fg = "#969eae", bold = false, dim = false }, { token = "$quota_provider_model", bold = true, dim = false }], [{ token = "$quota_topic", fg = "#c8cdd6", bold = false, dim = false }], [{ token = "$quota_cache", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_ttl", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_state", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_error", fg = "#e4b957", bold = false, dim = false }], [{ token = "$quota_context", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_inline_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_inline_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_inline_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_inline_unknown", fg = "#969eae", bold = false, dim = false }], [{ token = "$quota_5h_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_5h_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_5h_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_5h_unknown", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_unknown", fg = "#969eae", bold = false, dim = false }]]
+
+[ui.sidebar.agents.rows_by_agent]
+claude = [["state_icon", { token = "agent", fg = "#eceef2", bold = true, dim = false }, { token = "tab", fg = "#969eae", bold = false, dim = false }, { token = "$quota_provider_model", fg = "#e88461", bold = true, dim = false }], [{ token = "$quota_topic", fg = "#c8cdd6", bold = false, dim = false }], [{ token = "$quota_cache", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_ttl", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_state", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_error", fg = "#e4b957", bold = false, dim = false }], [{ token = "$quota_context", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_inline_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_inline_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_inline_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_inline_unknown", fg = "#969eae", bold = false, dim = false }], [{ token = "$quota_5h_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_5h_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_5h_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_5h_unknown", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_unknown", fg = "#969eae", bold = false, dim = false }]] # herdr-agent-quota-provider
+codex = [["state_icon", { token = "agent", fg = "#eceef2", bold = true, dim = false }, { token = "tab", fg = "#969eae", bold = false, dim = false }, { token = "$quota_provider_model", fg = "#c4d7f5", bold = true, dim = false }], [{ token = "$quota_topic", fg = "#c8cdd6", bold = false, dim = false }], [{ token = "$quota_cache", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_ttl", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_state", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_error", fg = "#e4b957", bold = false, dim = false }], [{ token = "$quota_context", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_inline_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_inline_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_inline_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_inline_unknown", fg = "#969eae", bold = false, dim = false }], [{ token = "$quota_5h_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_5h_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_5h_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_5h_unknown", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_unknown", fg = "#969eae", bold = false, dim = false }]] # herdr-agent-quota-provider
+opencode = [["state_icon", { token = "agent", fg = "#eceef2", bold = true, dim = false }, { token = "tab", fg = "#969eae", bold = false, dim = false }, { token = "$quota_provider_model", bold = true, dim = false }], [{ token = "$quota_topic", fg = "#c8cdd6", bold = false, dim = false }], [{ token = "$quota_cache", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_ttl", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_state", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_error", fg = "#e4b957", bold = false, dim = false }], [{ token = "$quota_context", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_inline_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_inline_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_inline_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_inline_unknown", fg = "#969eae", bold = false, dim = false }], [{ token = "$quota_5h_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_5h_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_5h_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_5h_unknown", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_unknown", fg = "#969eae", bold = false, dim = false }]] # herdr-agent-quota-provider
+pi = [["state_icon", { token = "agent", fg = "#eceef2", bold = true, dim = false }, { token = "tab", fg = "#969eae", bold = false, dim = false }, { token = "$quota_provider_model", fg = "#d4a0c8", bold = true, dim = false }], [{ token = "$quota_topic", fg = "#c8cdd6", bold = false, dim = false }], [{ token = "$quota_cache", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_ttl", fg = "#969eae", bold = false, dim = false }, { token = "$quota_cache_state", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_error", fg = "#e4b957", bold = false, dim = false }], [{ token = "$quota_context", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_inline_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_inline_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_inline_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_inline_unknown", fg = "#969eae", bold = false, dim = false }], [{ token = "$quota_5h_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_5h_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_5h_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_5h_unknown", fg = "#969eae", bold = false, dim = false }, { token = "$quota_week_normal", fg = "#82d978", bold = false, dim = false }, { token = "$quota_week_warning", fg = "#e4b957", bold = false, dim = false }, { token = "$quota_week_danger", fg = "#f16f7e", bold = false, dim = false }, { token = "$quota_week_unknown", fg = "#969eae", bold = false, dim = false }]] # herdr-agent-quota-provider
+
+[[keys.command]]
+key = "prefix+m"
+type = "plugin_action"
+command = "herdr.markdown-viewer.preview"
+description = "preview selected markdown file"
+
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "herdr-file-viewer.open-file-viewer"
+description = "open file viewer"
+
+[[keys.command]]
+key = "prefix+shift+r"
+type = "plugin_action"
+command = "herdr-agent-quota.refresh"
+description = "refresh all agent quotas"
+
+[[keys.command]]
+key = "prefix+shift+q"
+type = "plugin_action"
+command = "herdr-agent-quota.open-settings"
+description = "open agent quota settings"
+
+
+[[keys.command]]
+key = "prefix+shift+s"
+type = "plugin_action"
+command = "gmaggess.skillshare.open"
+description = "open skillshare"

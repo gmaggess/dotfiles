@@ -78,6 +78,11 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 # npm packages
 brew install diff-so-fancy
 
+# Terminal workflow: editor, multiplexer, files, worktrees, Markdown, skills
+for f in neovim herdr tmux yazi ncdu worktrunk leaf-markdown-viewer skillshare lazygit fd; do
+    brew list --formula "$f" &>/dev/null || brew install "$f"
+done
+
 brew tap dart-lang/dart
 brew trust --formula dart-lang/dart/dart
 brew install dart

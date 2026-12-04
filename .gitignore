@@ -23,6 +23,12 @@ private/
 !.config/gocode/
 !.config/pnpm/
 !.config/thefuck/
+!.config/nvim/
+!.config/herdr/
+.config/herdr/*
+!.config/herdr/config.toml
+!.config/herdr/plugins.txt
+!.config/herdr/local-plugins/
 .config/gh/*
 !.config/gh/config.yml
 .config/ghostty/*

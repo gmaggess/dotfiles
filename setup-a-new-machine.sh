@@ -23,7 +23,7 @@ confirm() {
     esac
 }
 
-total_steps=7
+total_steps=8
 current=0
 
 # Step 1: Backup old machine
@@ -73,12 +73,29 @@ if confirm; then
     fi
 fi
 
-# Step 7: Symlinks
+# Step 7: Git identity (kept out of the repo)
+current=$((current + 1))
+print_step "$current/$total_steps" "Git identity (~/.gitconfig.local)"
+if [ -f "$HOME/.gitconfig.local" ]; then
+    echo "  ~/.gitconfig.local exists, skipping."
+elif confirm; then
+    read -r -p "  Name for commits: " git_name
+    read -r -p "  Email for commits: " git_email
+    printf '[user]\n    name = %s\n    email = %s\n' "$git_name" "$git_email" > "$HOME/.gitconfig.local"
+fi
+
+# Step 8: Symlinks
 current=$((current + 1))
 print_step "$current/$total_steps" "Create symlinks (symlink-setup.sh)"
 echo "  Set Git identity in ~/.gitconfig.local; keep credentials in your credential manager."
 if confirm; then
     ./symlink-setup.sh
+fi
+
+# Herdr plugins (after symlinks, so herdr's config is in place)
+printf "\n  Install herdr plugins? "
+if confirm; then
+    ./herdr-setup.sh
 fi
 
 printf "\n\e[0;32m  [✔] Setup complete!\e[0m\n"
