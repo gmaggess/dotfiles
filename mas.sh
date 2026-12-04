@@ -30,9 +30,6 @@ install_mas 361304891  "Numbers"
 install_mas 361309726  "Pages"
 
 # Microsoft Office
-install_mas 462054704  "Microsoft Word"
-install_mas 462058435  "Microsoft Excel"
-install_mas 462062816  "Microsoft PowerPoint"
 
 # Productivity and utilities
 install_mas 1569813296 "1Password for Safari"
