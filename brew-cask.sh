@@ -15,7 +15,6 @@ install_cask() {
 install_cask 1password
 install_cask alfred
 install_cask appcleaner
-install_cask bartender
 install_cask firefox@esr
 install_cask font-fira-code
 install_cask font-fira-code-nerd-font
