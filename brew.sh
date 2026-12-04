@@ -78,7 +78,8 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 brew install diff-so-fancy
 
 # Terminal workflow: editor, multiplexer, files, worktrees, Markdown, skills
-for f in neovim herdr tmux yazi ncdu worktrunk leaf-markdown-viewer skillshare lazygit fd; do
+# (glow renders previews for the herdr markdown-viewer plugin; leaf is the standalone viewer)
+for f in neovim herdr tmux yazi ncdu worktrunk leaf-markdown-viewer glow skillshare lazygit fd; do
     brew list --formula "$f" &>/dev/null || brew install "$f"
 done
 
