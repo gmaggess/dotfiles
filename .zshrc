@@ -28,32 +28,6 @@ fi
 # Shared functions and Homebrew prefix detection (sets DOTFILES_BREW_PREFIX etc.)
 source ~/.shell_common
 
-# Lazy load NVM - only load when node/npm/nvm commands are used
-export NVM_DIR="$HOME/.nvm"
-if [ -s "/opt/homebrew/opt/nvm/nvm.sh" ]; then
-  # Lazy load nvm
-  nvm() {
-    unset -f nvm node npm npx
-    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-    nvm "$@"
-  }
-  node() {
-    unset -f nvm node npm npx
-    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-    node "$@"
-  }
-  npm() {
-    unset -f nvm node npm npx
-    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-    npm "$@"
-  }
-  npx() {
-    unset -f nvm node npm npx
-    [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"
-    npx "$@"
-  }
-fi
-
 typeset -gi DOTFILES_ENABLE_INTERACTIVE_INIT=1
 if [[ -n "${VSCODE_RESOLVING_ENVIRONMENT:-}" || $- != *i* || ! -t 0 ]]; then
   DOTFILES_ENABLE_INTERACTIVE_INIT=0
@@ -205,7 +179,7 @@ fi
 # Add Homebrew Ruby to path array (respects typeset -gU deduplication)
 [[ -d "/opt/homebrew/opt/ruby/bin" ]] && path=("/opt/homebrew/opt/ruby/bin" $path)
 
-# Lazy load rbenv - consistent with nvm/sdkman patterns
+# Lazy load rbenv - consistent with the sdkman pattern
 if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null 2>&1; then
   rbenv() {
     unset -f rbenv ruby gem bundle

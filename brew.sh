@@ -44,7 +44,6 @@ brew install git
 brew install kubernetes-cli
 # Docker CLI, Compose and Buildx; the engine is Kiri (brew-cask.sh), not Docker Desktop
 brew install docker docker-compose docker-buildx
-brew install nvm
 brew install pv
 brew install rbenv
 brew install rename
@@ -68,8 +67,6 @@ ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 [ -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ] || \
     git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
 
-[ -d "$ZSH_CUSTOM/plugins/zsh-nvm" ] || \
-    git clone https://github.com/lukechilds/zsh-nvm "$ZSH_CUSTOM/plugins/zsh-nvm"
 
 [ -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ] || \
     git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
