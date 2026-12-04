@@ -5,6 +5,8 @@ Inspired by [Mathias Bynens’ dotfiles](https://github.com/mathiasbynens/dotfil
 
 ## Install
 
+Setting up a whole new Mac? Follow [MIGRATION.md](MIGRATION.md).
+
 Clone this repository, then preview the explicit file list:
 
 ```sh

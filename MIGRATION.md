@@ -1,0 +1,101 @@
+# Migrating to a new Mac
+
+How to set up a new machine (for example a work laptop) from this public repo.
+The public repo holds shell, Git, Neovim, herdr and Ghostty config plus the install
+scripts. Personal data, tokens and machine-specific settings are not in it; they go
+in local `*.local` files on the new machine.
+
+## Before you start
+
+- macOS on Apple Silicon or Intel, with an admin account (Homebrew and `chsh` need `sudo`).
+- On a managed (work) laptop, check what IT allows before changing macOS defaults
+  or installing apps.
+- Have your Git name and email for this machine ready.
+
+## 1. Get the repo
+
+```bash
+xcode-select --install          # Git and the compilers; wait for it to finish
+mkdir -p ~/dev
+git clone https://github.com/gmaggess/dotfiles.git ~/dev/dotfiles
+cd ~/dev/dotfiles
+```
+
+## 2. Run the setup script
+
+```bash
+./setup-a-new-machine.sh
+```
+
+It asks before every step. Suggested answers for a new machine:
+
+| # | Step | Answer | What it does |
+|---|------|--------|--------------|
+| 1 | Backup old machine (`migration.sh`) | **No** | Only for the *old* Mac: copies SSH keys, GPG, Sublime packages etc. to `~/migration`. |
+| 2 | Xcode Command Line Tools | Yes | Skips itself if already installed. |
+| 3 | Homebrew and packages | Yes | Installs Homebrew, then `brew.sh` (CLI tools, including neovim, herdr, tmux, yazi, ncdu, worktrunk, leaf, skillshare, lazygit, fd) and `brew-cask.sh` (apps such as Ghostty and the fonts). |
+| 4 | Common tools | Yes, see note | Global npm tools, Node LTS via nvm. **It also switches your login shell to Homebrew bash.** The config is zsh-first, so run `chsh -s /bin/zsh` afterwards. |
+| 5 | macOS defaults (`.osx`) | Check first | Rewrites many system settings. Read `.osx` and skip it on a managed laptop if unsure. |
+| 6 | SDKMAN | Only if you need Java | |
+| 7 | Git identity | Yes | Writes your name and email to `~/.gitconfig.local` (never committed). Skips if the file exists. |
+| 8 | Symlinks (`symlink-setup.sh`) | Yes | Links the dotfiles from `install-manifest.tsv` into `~`. Existing files are reported, not overwritten. |
+| - | Herdr plugins (`herdr-setup.sh`) | Yes | Installs the plugins in `.config/herdr/plugins.txt` and links the local skillshare panel. |
+
+You can re-run the script, or any single script it calls, at any time; each step skips
+work that is already done.
+
+## 3. First launch
+
+- Open a new terminal (Ghostty) so the new shell config loads.
+- Run `nvim` once: plugins and Treesitter parsers install on first start.
+- Optional: `wt config shell install` so worktrunk can change directory.
+
+## 4. Machine-specific settings
+
+Put anything specific to this machine in local files. They are sourced automatically
+and are not tracked:
+
+| File | Use for |
+|------|---------|
+| `~/.gitconfig.local` | Git identity, work Git hosts (see `.gitconfig.local.example`) |
+| `~/.zshrc.local` | Environment variables, proxies, PATH additions (see `.zshrc.local.example`) |
+| `~/.aliases.local` | Aliases for this machine only |
+
+Secrets (API keys, tokens) belong in the Keychain or a password manager. Load them at
+runtime, for example:
+
+```bash
+export MY_TOKEN="$(security find-generic-password -s my-token -w 2>/dev/null)"
+```
+
+Never paste a token into a file inside this repo; the pre-commit hook will reject it.
+
+## 5. Check it worked
+
+```bash
+readlink ~/.zshrc                  # points into ~/dev/dotfiles
+git config user.email              # the address you entered in step 7
+echo $SHELL                        # /bin/zsh
+herdr plugin list                  # plugins from plugins.txt
+nvim --headless +qa && echo ok     # Neovim starts without errors
+```
+
+## Staying up to date
+
+The repo is updated from the personal Mac every week. On the new machine:
+
+```bash
+cd ~/dev/dotfiles && git pull
+```
+
+Symlinked files take effect right away (open a new shell). Re-run `./symlink-setup.sh`
+if new files were added, `./brew.sh` for new tools, and `./herdr-setup.sh` for new
+herdr plugins.
+
+## Rolling back
+
+- `symlink-setup.sh` never overwrites an existing file; it prints `Conflict (preserved)`
+  and leaves it. To undo a link, delete it (`rm ~/.zshrc`); the repo copy is untouched.
+  To use the repo version of a conflicting file, move yours aside and re-run the script.
+- Back to the default macOS shell: `chsh -s /bin/zsh`.
+- Homebrew packages: `brew uninstall <name>`.
