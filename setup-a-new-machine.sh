@@ -116,7 +116,6 @@ cat <<'EOF'
   Manual installs still to do:
     - Excalidraw (excalidraw.com: install as a web app from Chrome)
     - Google Docs, Sheets, Slides (open each in Chrome, then Install as app)
-    - Muse (muse.ai; its Homebrew cask is disabled)
     - HP Easy Start Pro (support.hp.com, only if you use an HP printer)
     - SkillHub Desktop (vendor download)
     - Open in Google (personal Automator app: copy ~/Applications/Open in Google.app
