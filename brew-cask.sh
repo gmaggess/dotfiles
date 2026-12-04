@@ -28,7 +28,6 @@ install_cask postman
 install_cask slack
 install_cask sublime-merge
 install_cask sublime-text
-install_cask transmission
 install_cask docker
 install_cask visual-studio-code
 install_cask whatsapp
