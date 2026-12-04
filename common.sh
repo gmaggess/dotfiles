@@ -16,10 +16,9 @@ npm install -g diff-so-fancy
 npm install --global trash-cli
 
 
-# nvm — install current LTS node
-export NVM_DIR="$HOME/.nvm"
-[ -s "$(brew --prefix)/opt/nvm/nvm.sh" ] && . "$(brew --prefix)/opt/nvm/nvm.sh"
-nvm install --lts
+# Node comes from Homebrew (brew.sh); no nvm
+# defuddle (web page to Markdown) and pnpm
+npm install -g defuddle pnpm
 
 
 # add brew bash to /etc/shells if not already there

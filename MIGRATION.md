@@ -36,7 +36,7 @@ It then asks before every step. Suggested answers for a new machine:
 | 1 | Backup old machine (`migration.sh`) | **No** | Only for the *old* Mac: copies SSH keys, GPG, Sublime packages etc. to `~/migration`. |
 | 2 | Xcode Command Line Tools | Yes | Skips itself if already installed. |
 | 3 | Homebrew and packages | Yes | Installs Homebrew, then `brew.sh` (CLI tools, including neovim, herdr, tmux, yazi, ncdu, worktrunk, leaf, skillshare, lazygit, fd) and `brew-cask.sh` (about 56 apps, AI/cloud CLIs and fonts; a failed cask is reported and skipped). |
-| 4 | Common tools | Yes, see note | Global npm tools, Node LTS via nvm. **It also switches your login shell to Homebrew bash.** The config is zsh-first, so run `chsh -s /bin/zsh` afterwards. |
+| 4 | Common tools | Yes, see note | Global npm tools (Node itself comes from Homebrew). **It also switches your login shell to Homebrew bash.** The config is zsh-first, so run `chsh -s /bin/zsh` afterwards. |
 | 5 | macOS defaults (`.osx`) | Check first | Rewrites many system settings. Read `.osx` and skip it on a managed laptop if unsure. |
 | 6 | SDKMAN | Only if you need Java | |
 | 7 | Git identity | Yes | Writes your name and email to `~/.gitconfig.local` (never committed). Skips if the file exists. |

@@ -183,13 +183,6 @@ _update() {
     _update_step "${repo#$ZSH_CUSTOM/}" git -C "$repo" pull --ff-only --quiet
   done
 
-  # Global npm packages of each nvm node (omc, and defuddle for the Hermes gateway); the PATH prefix makes npm use that node
-  local node_bin
-  for node_bin in "${NVM_DIR:-$HOME/.nvm}"/versions/node/*/bin; do
-    _update_step "npm for nvm node ${node_bin:h:t}" env PATH="$node_bin:$PATH" "$node_bin/npm" install npm -g
-    _update_step "npm globals for nvm node ${node_bin:h:t}" env PATH="$node_bin:$PATH" "$node_bin/npm" update -g
-  done
-
   # Tools that update themselves
   command -v aws >/dev/null && _update_step "AWS CLI" aws update  # official install script only, AWS CLI 2.36.0+
   command -v opencode >/dev/null && _update_step "OpenCode" opencode upgrade

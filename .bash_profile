@@ -129,15 +129,6 @@ if command -v brew >/dev/null 2>&1; then
 fi
 
 
-# NVM - lazy load (mirrors zsh pattern for faster startup)
-export NVM_DIR="$HOME/.nvm"
-if [ -s "/opt/homebrew/opt/nvm/nvm.sh" ]; then
-  _nvm_load() { unset -f nvm node npm npx _nvm_load; . "/opt/homebrew/opt/nvm/nvm.sh"; }
-  nvm()  { _nvm_load; nvm  "$@"; }
-  node() { _nvm_load; node "$@"; }
-  npm()  { _nvm_load; npm  "$@"; }
-  npx()  { _nvm_load; npx  "$@"; }
-fi
 
 # Ruby environment (rbenv) - mirror zsh guarded init
 if [ -d "$HOME/.rbenv" ] && command -v rbenv >/dev/null 2>&1; then
