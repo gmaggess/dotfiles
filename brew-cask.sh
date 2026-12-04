@@ -26,6 +26,7 @@ install_cask sublime-merge
 install_cask postman
 install_cask dbeaver-community
 install_cask redis-insight
+install_cask atomicjar/tap/testcontainers-desktop
 install_cask openlens
 install_cask drawio
 install_cask libracoder/kiri/kiri
