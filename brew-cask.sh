@@ -31,4 +31,3 @@ install_cask sublime-text
 install_cask docker
 install_cask visual-studio-code
 install_cask whatsapp
-install_cask zoom
