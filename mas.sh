@@ -42,10 +42,7 @@ install_mas 1166066070 "Bumpr"
 install_mas 411643860  "DaisyDisk"
 install_mas 935235287  "Encrypto"
 install_mas 412448059  "ForkLift"
-install_mas 434808346  "SimpleMind Pro"
-install_mas 425955336  "Skitch"
 install_mas 1528890965 "TextSniper"
-install_mas 456609775  "Window Tidy"
 
 
 # Personal Mac only (skipped unless PERSONAL_MAC=1; setup-a-new-machine.sh asks)
