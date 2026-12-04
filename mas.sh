@@ -54,5 +54,4 @@ if [ "${PERSONAL_MAC:-0}" = 1 ]; then
     install_mas 747648890  "Telegram"
     install_mas 302584613  "Kindle"
     install_mas 472790630  "Bible Study"
-    install_mas 1293083751 "GSE SMART IPTV"
 fi

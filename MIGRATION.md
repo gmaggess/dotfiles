@@ -27,7 +27,7 @@ cd ~/dev/dotfiles
 ./setup-a-new-machine.sh
 ```
 
-It first asks **"Is this a personal Mac?"** Answer **n** on a work laptop: personal apps (WhatsApp, Spotify, PIA, Hermes desktop, Things, Telegram, Kindle, Bible Study, GSE IPTV) are then skipped. Re-running a list later with `PERSONAL_MAC=1 ./brew-cask.sh` or `PERSONAL_MAC=1 ./mas.sh` adds them.
+It first asks **"Is this a personal Mac?"** Answer **n** on a work laptop: personal apps (WhatsApp, Spotify, PIA, Hermes desktop, Things, Telegram, Kindle, Bible Study) are then skipped. Re-running a list later with `PERSONAL_MAC=1 ./brew-cask.sh` or `PERSONAL_MAC=1 ./mas.sh` adds them.
 
 It then asks before every step. Suggested answers for a new machine:
 
