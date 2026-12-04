@@ -26,6 +26,10 @@ confirm() {
 total_steps=8
 current=0
 
+# Personal apps (WhatsApp, Spotify, PIA, Things, Telegram, Kindle...) only on a personal Mac
+read -r -p "  Is this a personal Mac? Personal apps are skipped on work machines. (y/n) " personal
+case "$personal" in y|Y) export PERSONAL_MAC=1 ;; *) export PERSONAL_MAC=0 ;; esac
+
 # Step 1: Backup old machine
 current=$((current + 1))
 print_step "$current/$total_steps" "Backup old machine (migration.sh)"
@@ -95,7 +99,7 @@ fi
 # Mac App Store apps (needs you signed in to the App Store app)
 printf "\n  Install Mac App Store apps (mas.sh)? "
 if confirm; then
-    ./mas.sh
+    ./mas.sh || echo "  App Store step incomplete; re-run ./mas.sh after signing in."
 fi
 
 # Herdr plugins (after symlinks, so herdr's config is in place)

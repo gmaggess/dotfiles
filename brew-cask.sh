@@ -41,7 +41,6 @@ install_cask google-gemini
 install_cask github-copilot-app
 install_cask perplexity
 install_cask granola
-install_cask hermes-desktop
 
 # Command-line tools distributed as casks
 install_cask claude-code
@@ -63,7 +62,6 @@ install_cask clop
 install_cask vorssaint
 install_cask appcleaner
 install_cask keka
-install_cask photosweeper-x
 install_cask logi-options+
 
 # Browsers, cloud, communication, media
@@ -71,9 +69,6 @@ install_cask google-chrome
 install_cask firefox@esr
 install_cask google-drive
 install_cask slack
-install_cask whatsapp
-install_cask spotify
-install_cask private-internet-access
 
 # Fonts
 install_cask font-fira-code
@@ -83,3 +78,12 @@ install_cask font-montserrat
 install_cask font-symbols-only-nerd-font
 install_cask font-jetbrains-mono
 install_cask font-meslo-lg-nerd-font
+
+# Personal Mac only (skipped unless PERSONAL_MAC=1; setup-a-new-machine.sh asks)
+if [ "${PERSONAL_MAC:-0}" = 1 ]; then
+    install_cask whatsapp
+    install_cask spotify
+    install_cask private-internet-access
+    install_cask photosweeper-x
+    install_cask hermes-desktop
+fi

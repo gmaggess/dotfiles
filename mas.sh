@@ -35,7 +35,6 @@ install_mas 462058435  "Microsoft Excel"
 install_mas 462062816  "Microsoft PowerPoint"
 
 # Productivity and utilities
-install_mas 904280696  "Things 3"
 install_mas 1569813296 "1Password for Safari"
 install_mas 1402042596 "AdBlock"
 install_mas 961632517  "Be Focused Pro"
@@ -48,8 +47,12 @@ install_mas 425955336  "Skitch"
 install_mas 1528890965 "TextSniper"
 install_mas 456609775  "Window Tidy"
 
-# Communication, reading, media
-install_mas 747648890  "Telegram"
-install_mas 302584613  "Kindle"
-install_mas 472790630  "Bible Study"
-install_mas 1293083751 "GSE SMART IPTV"
+
+# Personal Mac only (skipped unless PERSONAL_MAC=1; setup-a-new-machine.sh asks)
+if [ "${PERSONAL_MAC:-0}" = 1 ]; then
+    install_mas 904280696  "Things 3"
+    install_mas 747648890  "Telegram"
+    install_mas 302584613  "Kindle"
+    install_mas 472790630  "Bible Study"
+    install_mas 1293083751 "GSE SMART IPTV"
+fi
