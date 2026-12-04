@@ -83,6 +83,14 @@ for f in neovim herdr tmux yazi ncdu worktrunk leaf-markdown-viewer glow skillsh
     brew list --formula "$f" &>/dev/null || brew install "$f"
 done
 
+# Dev tools in daily use on the main Mac
+for f in uv go rustup oven-sh/bun/bun maven tree-sitter-cli gitleaks git-filter-repo \
+         postgresql@18 redis kafka jupyterlab poppler duti sshpass walk dash-shell zoxide; do
+    brew list --formula "${f##*/}" &>/dev/null || brew install "$f"
+done
+# zoxide init is pre-generated for fast shell startup (.zshrc sources ~/.zoxide.zsh)
+command -v zoxide &>/dev/null && zoxide init zsh > "$HOME/.zoxide.zsh"
+
 brew tap dart-lang/dart
 brew trust --formula dart-lang/dart/dart
 brew install dart
