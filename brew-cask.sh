@@ -16,21 +16,17 @@ install_cask() {
 
 # Terminals and editors
 install_cask ghostty
-install_cask wezterm
 install_cask neovide-app
 install_cask visual-studio-code
-install_cask cursor
 install_cask zed
 install_cask sublime-text
 install_cask sublime-merge
 
 # Development
-install_cask docker-desktop
 install_cask postman
 install_cask dbeaver-community
 install_cask redis-insight
 install_cask openlens
-install_cask dash
 install_cask drawio
 install_cask libracoder/kiri/kiri
 
@@ -39,7 +35,6 @@ install_cask chatgpt
 install_cask claude
 install_cask google-gemini
 install_cask github-copilot-app
-install_cask perplexity
 install_cask granola
 
 # Command-line tools distributed as casks
@@ -84,6 +79,5 @@ if [ "${PERSONAL_MAC:-0}" = 1 ]; then
     install_cask whatsapp
     install_cask spotify
     install_cask private-internet-access
-    install_cask photosweeper-x
     install_cask hermes-desktop
 fi
