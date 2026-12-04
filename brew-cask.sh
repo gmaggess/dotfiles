@@ -27,7 +27,6 @@ install_cask postman
 install_cask dbeaver-community
 install_cask redis-insight
 install_cask atomicjar/tap/testcontainers-desktop
-install_cask openlens
 install_cask drawio
 install_cask libracoder/kiri/kiri
 
@@ -63,7 +62,6 @@ install_cask logi-options+
 install_cask google-chrome
 install_cask firefox@esr
 install_cask google-drive
-install_cask slack
 
 # Fonts
 install_cask font-fira-code
