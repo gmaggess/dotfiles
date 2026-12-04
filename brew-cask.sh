@@ -41,7 +41,6 @@ install_cask granola
 # Command-line tools distributed as casks
 install_cask claude-code
 install_cask codex
-install_cask copilot-cli
 install_cask antigravity-cli
 install_cask anthropics/tap/ant
 install_cask xdevplatform/tap/xurl
