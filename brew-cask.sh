@@ -79,5 +79,6 @@ if [ "${PERSONAL_MAC:-0}" = 1 ]; then
     install_cask whatsapp
     install_cask spotify
     install_cask private-internet-access
+    install_cask tailscale-app
     install_cask hermes-desktop
 fi
