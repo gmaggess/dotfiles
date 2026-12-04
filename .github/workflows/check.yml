@@ -11,6 +11,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Install zsh (the shell-startup test runs it)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
       - run: python3 -m unittest discover -s tests -v
       - run: python3 scripts/check-public.py
       - name: Scan published history for secrets
