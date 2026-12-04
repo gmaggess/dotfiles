@@ -196,6 +196,27 @@ _update() {
   command -v composio >/dev/null && _update_step "Composio" composio upgrade
   command -v codegraph >/dev/null && _update_step "CodeGraph" codegraph upgrade
   command -v codebase-memory-mcp >/dev/null && _update_step "codebase-memory-mcp" codebase-memory-mcp update -y
+  command -v no-mistakes >/dev/null && _update_step "no-mistakes" no-mistakes update
+  command -v treehouse >/dev/null && _update_step "treehouse" treehouse update
+  command -v herdr-core >/dev/null && _update_step "Herdr Core" herdr-core update
+  # Herdr plugins installed from GitHub (local plugins, like skillshare, come from the dotfiles). It asks you to
+  # confirm each update and refuses to run without a terminal, so unattended runs (cron) skip it rather than pass --yes
+  if command -v herdr >/dev/null; then
+    if [[ -t 0 ]]; then
+      _update_step "Herdr plugins" herdr plugin update
+    else
+      print "Skipping Herdr plugins: no terminal to confirm them (run: herdr plugin update)"
+    fi
+  fi
+  # Go tools built from source with `go install` (no Homebrew formula); rebuild at the latest tag
+  if command -v go >/dev/null; then
+    local gobin gomod
+    for gobin in ~/.local/bin/discordo; do
+      [[ -x $gobin ]] || continue
+      gomod=$(go version -m "$gobin" | awk '$1 == "path" {print $2; exit}')
+      [[ -n $gomod ]] && _update_step "${gobin:t} (go install)" env GOBIN="${gobin:h}" go install "$gomod@latest"
+    done
+  fi
   # --yes: no config-migration/stash prompts; UPDATE_SKIP_HERMES set by the Hermes cron job, which can't restart its own gateway mid-run
   command -v hermes >/dev/null && [[ -z $UPDATE_SKIP_HERMES ]] && _update_step "Hermes" hermes update --yes
   # Claude Code (native install), its marketplaces, then each user-scope plugin. No -y: a plugin whose
