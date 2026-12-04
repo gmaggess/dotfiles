@@ -42,6 +42,8 @@ brew install fzf
 brew install starship
 brew install git
 brew install kubernetes-cli
+# Docker CLI, Compose and Buildx; the engine is Kiri (brew-cask.sh), not Docker Desktop
+brew install docker docker-compose docker-buildx
 brew install nvm
 brew install pv
 brew install rbenv
