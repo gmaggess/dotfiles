@@ -29,6 +29,8 @@ cd ~/dev/dotfiles
 
 It first asks **"Is this a personal Mac?"** Answer **n** on a work laptop: personal apps (WhatsApp, Spotify, PIA, Tailscale, Hermes desktop, Things, Telegram, Kindle, Bible Study) are then skipped. Re-running a list later with `PERSONAL_MAC=1 ./brew-cask.sh` or `PERSONAL_MAC=1 ./mas.sh` adds them.
 
+Next it asks **"Install AI coding tools?"** Yes installs Pi, the Claude/Codex ACP adapters, the AXI CLIs (gh, chrome-devtools, quota, tasks), Lavish (HTML review editor + skill), no-mistakes (git push gate) and the 100x Engineer skill (pinned release, SHA-256 checked). On a work laptop, check your employer's AI tool policy before answering yes. Re-run later with `AI_TOOLS=1 ./common.sh`.
+
 It then asks before every step. Suggested answers for a new machine:
 
 | # | Step | Answer | What it does |
@@ -36,7 +38,7 @@ It then asks before every step. Suggested answers for a new machine:
 | 1 | Backup old machine (`migration.sh`) | **No** | Only for the *old* Mac: copies SSH keys, GPG, Sublime packages etc. to `~/migration`. |
 | 2 | Xcode Command Line Tools | Yes | Skips itself if already installed. |
 | 3 | Homebrew and packages | Yes | Installs Homebrew, then `brew.sh` (CLI tools, including neovim, herdr, tmux, yazi, ncdu, worktrunk, leaf, glow, skillshare, lazygit, fd; dev tools such as uv, go, rustup, bun, maven, gitleaks, postgresql, redis, kafka and zoxide; Docker CLI with Compose and Buildx) and `brew-cask.sh` (about 49 apps, Kiri as the Docker engine instead of Docker Desktop, AI/cloud CLIs and fonts; a failed cask is reported and skipped). |
-| 4 | Common tools | Yes, see note | Global npm tools (Node itself comes from Homebrew). **It also switches your login shell to Homebrew bash.** The config is zsh-first, so run `chsh -s /bin/zsh` afterwards. |
+| 4 | Common tools | Yes, see note | Global npm tools (Node itself comes from Homebrew), plus the AI coding tools if you said yes above. **It also switches your login shell to Homebrew bash.** The config is zsh-first, so run `chsh -s /bin/zsh` afterwards. |
 | 5 | macOS defaults (`.osx`) | Check first | Rewrites many system settings. Read `.osx` and skip it on a managed laptop if unsure. |
 | 6 | SDKMAN | Only if you need Java | |
 | 7 | Git identity | Yes | Writes your name and email to `~/.gitconfig.local` (never committed). Skips if the file exists. |
@@ -54,6 +56,7 @@ work that is already done.
 - Open a new terminal (Ghostty) so the new shell config loads.
 - Run `nvim` once: plugins and Treesitter parsers install on first start.
 - Optional: `wt config shell install` so worktrunk can change directory.
+- If you installed the AI coding tools: sign in to Claude Code (`claude`) and Codex (`codex login`), then in Claude Code run `/100x-setup` once and `100x browsers` once; check with `100x doctor` and `no-mistakes doctor`. In each repo you want gated, run `no-mistakes init`.
 
 ## 4. Machine-specific settings
 

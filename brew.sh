@@ -91,6 +91,15 @@ done
 # zoxide init is pre-generated for fast shell startup (.zshrc sources ~/.zoxide.zsh)
 command -v zoxide &>/dev/null && zoxide init zsh > "$HOME/.zoxide.zsh"
 
+# Personal Mac only (PERSONAL_MAC=1): mail, Google Workspace, iMessage/WhatsApp CLIs,
+# local speech-to-text, local LLM server, summarize
+if [ "${PERSONAL_MAC:-0}" = 1 ]; then
+    for f in mas himalaya googleworkspace-cli steipete/tap/imsg openclaw/tap/wacli \
+             whisper.cpp summarize vllm-project/vllm-metal/vllm-metal; do
+        brew list --formula "${f##*/}" &>/dev/null || brew install "$f" || echo "  brew install $f failed, skipped"
+    done
+fi
+
 brew tap dart-lang/dart
 brew trust --formula dart-lang/dart/dart
 brew install dart

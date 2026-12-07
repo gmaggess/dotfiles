@@ -29,6 +29,9 @@ current=0
 # Personal apps (WhatsApp, Spotify, PIA, Things, Telegram, Kindle...) only on a personal Mac
 read -r -p "  Is this a personal Mac? Personal apps are skipped on work machines. (y/n) " personal
 case "$personal" in y|Y) export PERSONAL_MAC=1 ;; *) export PERSONAL_MAC=0 ;; esac
+# AI coding tools (Pi, no-mistakes, 100x, Lavish, AXI CLIs): check your employer's policy on a work Mac
+read -r -p "  Install AI coding tools (Pi, no-mistakes, 100x, Lavish)? (y/n) " ai_tools
+case "$ai_tools" in y|Y) export AI_TOOLS=1 ;; *) export AI_TOOLS=0 ;; esac
 
 # Step 1: Backup old machine
 current=$((current + 1))
