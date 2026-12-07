@@ -78,6 +78,11 @@ vim.pack.add({
   "https://github.com/mfussenegger/nvim-dap", -- debugger
   "https://github.com/rcarriga/nvim-dap-ui",
   "https://github.com/nvim-neotest/nvim-nio",
+  -- Cursor-like additions
+  "https://github.com/coder/claudecode.nvim", -- Claude Code agent in a terminal panel, sees your file/selection, diffs to accept
+  "https://github.com/sindrets/diffview.nvim", -- Source Control-style diff + file history
+  "https://github.com/stevearc/conform.nvim", -- format on save (ruff, prettier, stylua)
+  "https://github.com/folke/persistence.nvim", -- session restore
 }, { confirm = false })
 
 vim.o.cmdheight = 0 -- tiny-cmdline
@@ -90,6 +95,7 @@ require("snacks").setup({
   explorer = { replace_netrw = true },
   picker = { sources = { explorer = { hidden = true } } },
   terminal = {},
+  lazygit = {},
   indent = {},
   notifier = {},
   input = {},
@@ -103,7 +109,8 @@ require("gitsigns").setup()
 require("nvim-autopairs").setup()
 require("which-key").setup()
 -- Renders headings, tables, code blocks, task lists and callouts in the buffer (CommonMark + GFM, like Obsidian)
-require("render-markdown").setup({ file_types = { "markdown" }, render_modes = { "n", "c", "t" } })
+-- "Avante" = the AI chat sidebar (video: Sam Natale, "AI & Code Suggestions", render-markdown on the chat buffer)
+require("render-markdown").setup({ file_types = { "markdown", "Avante" }, render_modes = { "n", "c", "t" } })
 
 -- AI chat/edit (<leader>aa). ponytail: Claude Code via ACP uses the `claude` login, no API key; needs `claude-agent-acp` on PATH.
 require("avante").setup({
@@ -111,6 +118,24 @@ require("avante").setup({
   acp_providers = {
     ["claude-code"] = { env = { ACP_PERMISSION_MODE = "default" } }, -- plugin default is bypassPermissions
   },
+})
+
+-- Claude Code agent panel (<leader>cc). Separate from avante: this runs the real `claude` CLI and shares your open file/selection.
+require("claudecode").setup({})
+require("diffview").setup({})
+require("persistence").setup({})
+
+-- Format on save. Rust keeps its own autocmd below. Markdown is left alone on purpose (Obsidian notes).
+-- ruff comes from mason (:MasonInstall prettier stylua); mason's bin dir is on PATH.
+require("conform").setup({
+  formatters_by_ft = {
+    python = { "ruff_organize_imports", "ruff_format" },
+    javascript = { "prettier" }, typescript = { "prettier" },
+    javascriptreact = { "prettier" }, typescriptreact = { "prettier" },
+    json = { "prettier" }, yaml = { "prettier" }, html = { "prettier" }, css = { "prettier" },
+    lua = { "stylua" },
+  },
+  format_on_save = { timeout_ms = 1500, lsp_format = "fallback" },
 })
 
 -- Syntax highlighting
@@ -267,6 +292,22 @@ end
 map("n", "<leader>ll", function() require("chainsaw").variableLog() end, "Log variable")
 map("n", "<leader>lo", function() require("chainsaw").objectLog() end, "Log object")
 map("n", "<leader>lr", function() require("chainsaw").removeLogs() end, "Remove logs")
+
+-- Claude Code agent (<leader>c*; avante keeps <leader>a*)
+map("n", "<leader>cc", "<Cmd>ClaudeCode<CR>", "Claude Code: toggle")
+map("n", "<leader>cf", "<Cmd>ClaudeCodeFocus<CR>", "Claude Code: focus")
+map("n", "<leader>cr", "<Cmd>ClaudeCode --resume<CR>", "Claude Code: resume")
+map("n", "<leader>cb", "<Cmd>ClaudeCodeAdd %<CR>", "Claude Code: add this file")
+map("v", "<leader>cs", "<Cmd>ClaudeCodeSend<CR>", "Claude Code: send selection")
+map("n", "<leader>cy", "<Cmd>ClaudeCodeDiffAccept<CR>", "Claude Code: accept diff")
+map("n", "<leader>cn", "<Cmd>ClaudeCodeDiffDeny<CR>", "Claude Code: reject diff")
+-- Git review and sessions (<leader>v* = version control)
+map("n", "<leader>vd", "<Cmd>DiffviewOpen<CR>", "Git: diff view")
+map("n", "<leader>vh", "<Cmd>DiffviewFileHistory %<CR>", "Git: file history")
+map("n", "<leader>vc", "<Cmd>DiffviewClose<CR>", "Git: close diff view")
+map("n", "<leader>vg", function() Snacks.lazygit() end, "Git: lazygit")
+map("n", "<leader>qs", function() require("persistence").load() end, "Session: restore for this folder")
+map("n", "<leader>ql", function() require("persistence").load({ last = true }) end, "Session: restore last")
 
 -- Same actions under Space for terminals that swallow Cmd/Ctrl combos
 map("n", "<leader>f", P("files"), "Find file")

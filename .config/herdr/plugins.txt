@@ -1,6 +1,7 @@
 cloudmanic/herdr-plus
 sunholo-data/herdr-agent-quota
 nelsonPires5/herdr-board
+aemrebarut/herdr-dagr
 smarzban/herdr-file-viewer
 arvindparmar-me/herdr-markdown-viewer
 ntindle/herdr-resurrect
