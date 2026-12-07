@@ -6,9 +6,39 @@
 
 brew update
 
+# Prints the first app bundle or command this cask would install that already
+# exists on the Mac (put there by IT, an installer or by hand). Empty = none.
+preinstalled() {
+    brew info --cask --json=v2 "$1" 2>/dev/null | /usr/bin/python3 -c '
+import json, os, shutil, sys
+try:
+    cask = json.load(sys.stdin)["casks"][0]
+except Exception:
+    sys.exit(0)
+for art in cask.get("artifacts", []):
+    if not isinstance(art, dict):
+        continue
+    for app in art.get("app", []):
+        name = app if isinstance(app, str) else ""
+        for d in ("/Applications", os.path.expanduser("~/Applications")):
+            if name and os.path.exists(os.path.join(d, name)):
+                print(os.path.join(d, name)); sys.exit(0)
+    for b in art.get("binary", []):
+        if isinstance(b, str):
+            hit = shutil.which(os.path.basename(art.get("target") or b))
+            if hit:
+                print(hit); sys.exit(0)
+'
+}
+
+# Never overwrites: skips casks Homebrew already manages and apps that were
+# pre-installed some other way (e.g. by IT on a work laptop). No --force, no --adopt.
 install_cask() {
+    local found
     if brew list --cask "$1" &>/dev/null; then
         echo "  $1 already installed, skipping."
+    elif found="$(preinstalled "$1")" && [ -n "$found" ]; then
+        echo "  $1 pre-installed at $found, leaving it alone."
     else
         brew install --cask "$1" || echo "  ! $1 failed to install, continuing." >&2
     fi

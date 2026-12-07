@@ -13,10 +13,24 @@ fi
 
 installed="$(mas list 2>/dev/null)"
 
+# App with this name already in /Applications (installed by IT, a .dmg or another
+# Apple ID)? Checks the bundle path, then Spotlight's display name.
+preinstalled_app() {
+    local name="$1" d hit
+    for d in /Applications "$HOME/Applications"; do
+        [ -e "$d/$name.app" ] && { echo "$d/$name.app"; return; }
+        hit="$(mdfind -onlyin "$d" "kMDItemContentType == 'com.apple.application-bundle' && kMDItemDisplayName == '$name'" 2>/dev/null | head -1)"
+        [ -n "$hit" ] && { echo "$hit"; return; }
+    done
+}
+
+# Never overwrites: skips apps from this Apple ID and apps pre-installed another way.
 install_mas() {
-    local id="$1" name="$2"
+    local id="$1" name="$2" found
     if grep -qE "^ *$id " <<<"$installed"; then
         echo "  $name already installed, skipping."
+    elif found="$(preinstalled_app "$name")" && [ -n "$found" ]; then
+        echo "  $name pre-installed at $found, leaving it alone."
     else
         echo "  Installing $name..."
         mas install "$id" || echo "  ! $name failed (buy/get it once in the App Store, then re-run)." >&2
