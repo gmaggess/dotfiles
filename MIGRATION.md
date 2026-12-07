@@ -31,6 +31,8 @@ It first asks **"Is this a personal Mac?"** Answer **n** on a work laptop: perso
 
 Next it asks **"Install AI coding tools?"** Yes installs Pi, the Claude/Codex ACP adapters, the AXI CLIs (gh, chrome-devtools, quota, tasks), Lavish (HTML review editor + skill), no-mistakes (git push gate) and the 100x Engineer skill (pinned release, SHA-256 checked). On a work laptop, check your employer's AI tool policy before answering yes. Re-run later with `AI_TOOLS=1 ./common.sh`.
 
+**No Homebrew allowed** (common on managed laptops)? Answer **n** to the Homebrew, common tools, App Store and herdr steps, and run `./no-brew.sh` instead. It needs no admin rights and installs the main CLI tools (fzf, zoxide, starship, gh, lazygit, fd, yazi, glow, gitleaks, diff-so-fancy, Neovim, Node, Go, uv, Rust), plus oh-my-zsh and its plugins, into `~/.local`. GUI apps and Homebrew-only tools (tmux, ncdu and others) are not covered; get those from IT.
+
 It then asks before every step. Suggested answers for a new machine:
 
 | # | Step | Answer | What it does |
