@@ -111,6 +111,15 @@ if confirm; then
     ./herdr-setup.sh
 fi
 
+# Claude Code user config (CLAUDE.md, settings.json, subagents); never overwrites existing files.
+# Private repo only: the public repo has no .claude snapshot, so the step is skipped there.
+if [ -x ./claude-setup.sh ] && [ -d ./.claude ]; then
+    printf "\n  Restore Claude Code config into ~/.claude? "
+    if confirm; then
+        ./claude-setup.sh || echo "  Claude config restore failed; run ./claude-setup.sh by hand."
+    fi
+fi
+
 printf "\n\e[0;32m  [✔] Setup complete!\e[0m\n"
 
 # Apps with no Homebrew or App Store installer: install these by hand.
