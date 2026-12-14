@@ -49,7 +49,9 @@ vim.pack.add({
   "https://github.com/ColinKennedy/mega.cmdparse",
   "https://github.com/Mofiqul/vscode.nvim",
   "https://github.com/nvim-tree/nvim-web-devicons",
-  "https://github.com/folke/snacks.nvim", -- explorer, Ctrl+P picker, terminal, indent guides
+  "https://github.com/folke/snacks.nvim", -- terminal, lazygit, indent guides, notifier
+  "https://github.com/nvim-telescope/telescope.nvim", -- Ctrl+P picker, grep, symbols
+  { src = "https://github.com/nvim-neo-tree/neo-tree.nvim", version = "v3.x" }, -- side panel file tree
   "https://github.com/akinsho/bufferline.nvim", -- tabs
   "https://github.com/nvim-lualine/lualine.nvim", -- status bar
   "https://github.com/neovim/nvim-lspconfig",
@@ -91,9 +93,21 @@ require("vim._core.ui2").enable({}) -- experimental in 0.12; remove this line if
 require("vscode").setup({ style = "dark" })
 vim.cmd.colorscheme("vscode")
 
+require("neo-tree").setup({
+  filesystem = {
+    hijack_netrw_behavior = "open_default",
+    filtered_items = { visible = true, hide_dotfiles = false, hide_gitignored = false },
+    follow_current_file = { enabled = true },
+  },
+  window = { width = 32 },
+})
+
+require("telescope").setup({
+  defaults = { file_ignore_patterns = { "^.git/", "node_modules/", "target/" } },
+  pickers = { find_files = { hidden = true } },
+})
+
 require("snacks").setup({
-  explorer = { replace_netrw = true },
-  picker = { sources = { explorer = { hidden = true } } },
   terminal = {},
   lazygit = {},
   indent = {},
@@ -221,7 +235,9 @@ vim.api.nvim_create_autocmd("BufWritePre", { pattern = "*.rs", callback = functi
 
 -- Keymaps: VS Code shortcuts. Cmd works in Neovide; Ctrl versions work in any terminal.
 local map = function(modes, lhs, rhs, desc) vim.keymap.set(modes, lhs, rhs, { desc = desc, silent = true }) end
-local P = function(name, opts) return function() Snacks.picker[name](opts) end end
+local tele = { files = "find_files", commands = "commands", grep = "live_grep", lines = "current_buffer_fuzzy_find",
+  lsp_symbols = "lsp_document_symbols", diagnostics = "diagnostics", lsp_references = "lsp_references" }
+local P = function(name, opts) return function() require("telescope.builtin")[tele[name]](opts) end end
 local nvi = { "n", "v", "i" }
 
 for _, m in ipairs({ "D", "C" }) do
@@ -229,8 +245,8 @@ for _, m in ipairs({ "D", "C" }) do
   map(nvi, k("s"), "<Cmd>write<CR>", "Save")
   map({ "n", "i" }, k("p"), P("files"), "Go to file")
   map({ "n", "i" }, k("b"), function()
-    local p = Snacks.picker.get({ source = "explorer" })[1]
-    if not p then Snacks.explorer() elseif p:is_focused() then vim.cmd("wincmd p") else p:focus("list") end
+    if vim.bo.filetype == "neo-tree" then vim.cmd("wincmd p")
+    else vim.cmd("Neotree focus") end
   end, "Explorer: open / focus / back to editor") -- ponytail: <leader>e still toggles show/hide
   map({ "n", "i", "t" }, k("`"), function() Snacks.terminal.toggle() end, "Toggle terminal")
   map({ "n", "i", "t" }, k("j"), function() Snacks.terminal.toggle() end, "Toggle terminal")
@@ -312,7 +328,7 @@ map("n", "<leader>ql", function() require("persistence").load({ last = true }) e
 -- Same actions under Space for terminals that swallow Cmd/Ctrl combos
 map("n", "<leader>f", P("files"), "Find file")
 map("n", "<leader>g", P("grep"), "Search in files")
-map("n", "<leader>e", function() Snacks.explorer() end, "Explorer")
+map("n", "<leader>e", "<Cmd>Neotree toggle<CR>", "Explorer")
 map("n", "<leader>p", P("commands"), "Command palette")
 map("n", "<leader>x", P("diagnostics"), "Problems")
 map("n", "<leader>s", P("lsp_symbols"), "Symbols")
